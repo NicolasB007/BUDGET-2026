@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Budget 2026">
+<title>Budget 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, 'SF Pro Display', sans-serif; background: #f0f4f1; min-height: 100vh; padding-bottom: 40px; }
+  
+  .header { background: #1a6b3c; padding: 52px 20px 24px; color: white; }
+  .header-eyebrow { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; margin-bottom: 6px; }
+  .header-title { font-size: 30px; font-weight: 700; }
+  .header-sub { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 16px 0; }
+  .card { background: white; border-radius: 14px; padding: 16px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .card-label { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .card-value { font-size: 21px; font-weight: 700; }
+  .card-sub { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+  .card-green { color: #1a6b3c; }
+
+  .solde-card { margin: 12px 16px 0; background: white; border-radius: 14px; padding: 20px 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); display: flex; justify-content: space-between; align-items: center; }
+  .solde-amount { font-size: 28px; font-weight: 800; }
+  .solde-annual { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .solde-icon { width: 52px; height: 52px; border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+  .section { margin: 16px 16px 0; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .section-title { font-size: 13px; font-weight: 700; color: #1a6b3c; text-transform: uppercase; letter-spacing: 1px; }
+  .section-total { font-size: 13px; font-weight: 700; color: #374151; }
+  .section-body { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-bottom: 1px solid #f3f4f6; }
+  .row:last-child { border-bottom: none; }
+  .row:nth-child(even) { background: #fafafa; }
+  .row-label { font-size: 14px; color: #374151; flex: 1; padding-right: 8px; }
+  .row-right { display: flex; align-items: center; gap: 8px; }
+  .amount-btn { font-size: 14px; font-weight: 600; color: #374151; background: #f3f4f6; padding: 5px 10px; border-radius: 8px; border: none; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .amount-btn.revenu { color: #1a6b3c; background: #e8f5ee; }
+  .amount-input { width: 110px; text-align: right; border: 2px solid #1a6b3c; border-radius: 8px; padding: 5px 8px; font-size: 14px; font-weight: 600; outline: none; font-family: inherit; }
+  .delete-btn { background: none; border: none; color: #dc2626; font-size: 18px; cursor: pointer; padding: 2px 4px; line-height: 1; flex-shrink: 0; }
+
+  .add-row { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px dashed #d1fae5; }
+  .add-input { flex: 1; border: 1px solid #d1fae5; border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; font-family: inherit; background: #f0f4f1; }
+  .add-input:focus { border-color: #1a6b3c; }
+  .add-amount-input { width: 90px; border: 1px solid #d1fae5; border-radius: 8px; padding: 8px 10px; font-size: 13px; text-align: right; outline: none; font-family: inherit; background: #f0f4f1; }
+  .add-amount-input:focus { border-color: #1a6b3c; }
+  .add-btn { background: #1a6b3c; color: white; border: none; border-radius: 8px; padding: 8px 12px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+
+  .hint { margin: 20px 16px 0; font-size: 12px; color: #9ca3af; text-align: center; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: flex-end; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px 40px; width: 100%; }
+  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; color: #1a6b3c; }
+  .modal-input { width: 100%; border: 2px solid #1a6b3c; border-radius: 10px; padding: 12px 14px; font-size: 16px; outline: none; font-family: inherit; margin-bottom: 12px; }
+  .modal-confirm { width: 100%; background: #1a6b3c; color: white; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .modal-cancel { width: 100%; background: #f3f4f6; color: #374151; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Budget Mensuel</div>
+  <div class="header-title">2026 — Nicolas</div>
+  <div class="header-sub">Montréal · Modifiable en temps réel</div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Revenus nets</div>
+    <div class="card-value card-green" id="totalRevenus">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total sorties</div>
+    <div class="card-value" id="totalDepenses">—</div>
+    <div class="card-sub" id="pctDepenses">—</div>
+  </div>
+</div>
+
+<div class="solde-card">
+  <div>
+    <div class="card-label">Solde disponible</div>
+    <div class="solde-amount" id="soldeAmount">—</div>
+    <div class="solde-annual" id="soldeAnnual">—</div>
+  </div>
+  <div class="solde-icon" id="soldeIcon">—</div>
+</div>
+
+<div id="sectionsContainer"></div>
+
+<div class="hint">Appuie sur un montant pour modifier · + pour ajouter · 🗑 pour supprimer</div>
+
+<!-- Modal édition -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Modifier le montant</div>
+    <input class="modal-input" id="modalInput" type="number" inputmode="decimal" placeholder="0.00" step="0.01">
+    <button class="modal-confirm" onclick="confirmEdit()">Confirmer</button>
+    <button class="modal-cancel" onclick="closeModal()">Annuler</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'budget2026_v1';
+
+const DEFAULT = {
+  revenus: [
+    { id: "r1", label: "Hitachi (emploi principal)", value: 4830.00 },
+    { id: "r2", label: "Épicerie (emploi partiel)", value: 860.00 },
+  ],
+  sections: [
+    { id: "auto", label: "🚗 Automobile", items: [
+      { id: "a1", label: "Paiement auto", value: 560.52 },
+      { id: "a2", label: "Assurance auto", value: 208.33 },
+      { id: "a3", label: "Essence", value: 200.00 },
+      { id: "a4", label: "Entretien (provisions)", value: 50.39 },
+    ]},
+    { id: "logement", label: "🏠 Logement", items: [
+      { id: "l1", label: "Loyer", value: 290.00 },
+      { id: "l2", label: "Locker (net)", value: 64.70 },
+    ]},
+    { id: "alim", label: "🍽️ Alimentation", items: [
+      { id: "al1", label: "Épicerie & restauration", value: 550.00 },
+    ]},
+    { id: "sante", label: "💪 Santé & Sport", items: [
+      { id: "s1", label: "Gym (rabais Hitachi)", value: 34.48 },
+    ]},
+    { id: "abo", label: "📱 Abonnements & Services", items: [
+      { id: "ab1", label: "Internet", value: 63.24 },
+      { id: "ab2", label: "Téléphone cellulaire", value: 75.84 },
+      { id: "ab3", label: "PlayStation+ Extra", value: 18.20 },
+      { id: "ab4", label: "Apple Music", value: 12.64 },
+      { id: "ab5", label: "Amazon Prime", value: 9.62 },
+      { id: "ab6", label: "iCloud", value: 4.59 },
+    ]},
+    { id: "dettes", label: "💳 Dettes & Obligations", items: [
+      { id: "d1", label: "Prêt étudiant", value: 55.76 },
+      { id: "d2", label: "Entente paiement impôt (temp.)", value: 95.95 },
+    ]},
+    { id: "celi", label: "📈 Investissements CELI", items: [
+      { id: "c1", label: "XEQT — CELI App", value: 250.00 },
+      { id: "c2", label: "XEQT — CELI Invest", value: 600.00 },
+      { id: "c3", label: "CHPS — CELI Invest", value: 200.00 },
+      { id: "c4", label: "ENB — CELI Invest", value: 100.00 },
+      { id: "c5", label: "SRU.UN — CELI Invest", value: 100.00 },
+    ]},
+    { id: "fonds", label: "🏦 Fonds dédiés", items: [
+      { id: "f1", label: "Fonds d'urgence", value: 500.00 },
+      { id: "f2", label: "Fonds voyage", value: 150.00 },
+      { id: "f3", label: "Fonds urgence impôt", value: 200.00 },
+    ]},
+  ]
+};
+
+let data;
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  data = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT));
+} catch(e) {
+  data = JSON.parse(JSON.stringify(DEFAULT));
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function fmt(n) {
+  return n.toLocaleString('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+}
+
+function uid() {
+  return 'i' + Math.random().toString(36).substr(2, 9);
+}
+
+let editCtx = null;
+
+function openEdit(ctx, currentVal, labelText) {
+  editCtx = ctx;
+  document.getElementById('modalTitle').textContent = 'Modifier : ' + labelText;
+  document.getElementById('modalInput').value = currentVal;
+  document.getElementById('editModal').classList.add('active');
+  setTimeout(() => document.getElementById('modalInput').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('editModal').classList.remove('active');
+  editCtx = null;
+}
+
+function confirmEdit() {
+  if (!editCtx) return closeModal();
+  const val = parseFloat(document.getElementById('modalInput').value);
+  if (isNaN(val) || val < 0) return closeModal();
+  if (editCtx.type === 'revenu') {
+    data.revenus.find(r => r.id === editCtx.id).value = val;
+  } else {
+    const sec = data.sections.find(s => s.id === editCtx.sectionId);
+    sec.items.find(i => i.id === editCtx.id).value = val;
+  }
+  save();
+  render();
+  closeModal();
+}
+
+document.getElementById('modalInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmEdit();
+});
+
+document.getElementById('editModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function deleteItem(sectionId, itemId) {
+  const sec = data.sections.find(s => s.id === sectionId);
+  sec.items = sec.items.filter(i => i.id !== itemId);
+  save(); render();
+}
+
+function addItem(sectionId) {
+  const labelInput = document.getElementById('addLabel_' + sectionId);
+  const amountInput = document.getElementById('addAmount_' + sectionId);
+  const label = labelInput.value.trim();
+  const value = parseFloat(amountInput.value);
+  if (!label || isNaN(value) || value < 0) return;
+  const sec = data.sections.find(s => s.id === sectionId);
+  sec.items.push({ id: uid(), label, value });
+  labelInput.value = '';
+  amountInput.value = '';
+  save(); render();
+}
+
+function render() {
+  const totalRevenus = data.revenus.reduce((s, r) => s + r.value, 0);
+  const totalDepenses = data.sections.reduce((s, sec) => s + sec.items.reduce((ss, i) => ss + i.value, 0), 0);
+  const solde = totalRevenus - totalDepenses;
+  const pct = totalDepenses / totalRevenus * 100;
+
+  document.getElementById('totalRevenus').textContent = fmt(totalRevenus);
+  document.getElementById('totalDepenses').textContent = fmt(totalDepenses);
+  document.getElementById('pctDepenses').textContent = pct.toFixed(1) + '% du revenu';
+
+  const soldeColor = solde >= 1000 ? '#1a6b3c' : solde >= 400 ? '#b45309' : '#dc2626';
+  const soldeIcon = solde >= 1000 ? '✅' : solde >= 400 ? '⚠️' : '🔴';
+  document.getElementById('soldeAmount').textContent = fmt(solde);
+  document.getElementById('soldeAmount').style.color = soldeColor;
+  document.getElementById('soldeAnnual').textContent = fmt(solde * 12) + ' / an';
+  const iconEl = document.getElementById('soldeIcon');
+  iconEl.textContent = soldeIcon;
+  iconEl.style.borderColor = soldeColor;
+
+  const container = document.getElementById('sectionsContainer');
+  container.innerHTML = '';
+
+  // Revenus section
+  const revDiv = document.createElement('div');
+  revDiv.className = 'section';
+  revDiv.innerHTML = `
+    <div class="section-header">
+      <div class="section-title">💰 Revenus</div>
+      <div class="section-total">${fmt(totalRevenus)}</div>
+    </div>
+    <div class="section-body">
+      ${data.revenus.map(r => `
+        <div class="row">
+          <div class="row-label">${r.label}</div>
+          <div class="row-right">
+            <button class="amount-btn revenu" onclick="openEdit({type:'revenu',id:'${r.id}'},${r.value},'${r.label.replace(/'/g,"\\'")}')">
+              ${fmt(r.value)}
+            </button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  container.appendChild(revDiv);
+
+  // Other sections
+  data.sections.forEach(sec => {
+    const secTotal = sec.items.reduce((s, i) => s + i.value, 0);
+    const div = document.createElement('div');
+    div.className = 'section';
+    div.innerHTML = `
+      <div class="section-header">
+        <div class="section-title">${sec.label}</div>
+        <div class="section-total">${fmt(secTotal)}</div>
+      </div>
+      <div class="section-body">
+        ${sec.items.map(item => `
+          <div class="row">
+            <div class="row-label">${item.label}</div>
+            <div class="row-right">
+              <button class="amount-btn" onclick="openEdit({type:'item',id:'${item.id}',sectionId:'${sec.id}'},${item.value},'${item.label.replace(/'/g,"\\'")}')">
+                ${fmt(item.value)}
+              </button>
+              <button class="delete-btn" onclick="deleteItem('${sec.id}','${item.id}')">🗑</button>
+            </div>
+          </div>
+        `).join('')}
+        <div class="add-row">
+          <input class="add-input" id="addLabel_${sec.id}" type="text" placeholder="Nouveau poste...">
+          <input class="add-amount-input" id="addAmount_${sec.id}" type="number" inputmode="decimal" placeholder="0.00" step="0.01">
+          <button class="add-btn" onclick="addItem('${sec.id}')">+</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
